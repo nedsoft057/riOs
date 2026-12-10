@@ -2,21 +2,26 @@
 import { createServer } from 'node:http';
 
 export async function startFakePayPal() {
-  const state = { orders: {}, captures: {}, refunds: [], payouts: {}, requestIds: {}, n: 0, payoutStatus: 'SUCCESS', calls: [] };
+  // failNext: queue of { method, match, status, body } consumed by the first matching request, to simulate PayPal errors.
+  // captureStatus / captureAmount: override what the next captures report (e.g. 'PENDING', or a wrong amount).
+  const state = { orders: {}, captures: {}, refunds: [], payouts: {}, requestIds: {}, n: 0, payoutStatus: 'SUCCESS', calls: [], headers: [], failNext: [], captureStatus: null, captureAmount: null, tokenCalls: 0 };
   const server = createServer(async (req, res) => {
     let body = ''; for await (const c of req) body += c;
     const data = body ? (req.headers['content-type']?.includes('json') ? JSON.parse(body) : body) : {};
     const url = new URL(req.url, 'http://x'); const p = url.pathname;
     state.calls.push(`${req.method} ${p}`);
+    state.headers.push({ path: p, method: req.method, headers: req.headers });
+    const fi = state.failNext.findIndex(f => (!f.method || f.method === req.method) && p.match(f.match));
+    if (fi >= 0) { const f = state.failNext.splice(fi, 1)[0]; res.writeHead(f.status, { 'Content-Type': 'application/json' }); return res.end(typeof f.body === 'string' ? f.body : JSON.stringify(f.body || {})); }
     const send = (s, d) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
     const rid = req.headers['paypal-request-id'];
     if (rid && state.requestIds[rid]) return send(200, state.requestIds[rid]);
     const remember = (d) => { if (rid) state.requestIds[rid] = d; return d; };
 
-    if (p === '/v1/oauth2/token') return send(200, { access_token: 'tok', expires_in: 3600 });
+    if (p === '/v1/oauth2/token') { state.tokenCalls++; return send(200, { access_token: 'tok', expires_in: 3600 }); }
     if (p === '/v2/checkout/orders' && req.method === 'POST') {
       const id = `ORDER${++state.n}`;
-      const o = { id, status: data.payment_source?.card ? 'APPROVED' : 'PAYER_ACTION_REQUIRED', amount: data.purchase_units[0].amount, links: [{ rel: 'payer-action', href: `https://sandbox.paypal.test/checkout?token=${id}` }] };
+      const o = { id, request: data, status: data.payment_source?.card ? 'APPROVED' : 'PAYER_ACTION_REQUIRED', amount: data.purchase_units[0].amount, links: [{ rel: 'payer-action', href: `https://sandbox.paypal.test/checkout?token=${id}` }] };
       state.orders[id] = o; return send(201, remember({ id, status: o.status, links: o.links }));
     }
     let m;
@@ -27,7 +32,7 @@ export async function startFakePayPal() {
     if ((m = p.match(/^\/v2\/checkout\/orders\/([^/]+)\/capture$/))) {
       const o = state.orders[m[1]];
       if (!o || o.status !== 'APPROVED') return send(422, { name: 'UNPROCESSABLE_ENTITY', details: [{ issue: 'ORDER_NOT_APPROVED' }] });
-      o.status = 'COMPLETED'; o.capture = { id: `CAP${++state.n}`, status: 'COMPLETED', amount: o.amount };
+      o.status = 'COMPLETED'; o.capture = { id: `CAP${++state.n}`, status: state.captureStatus || 'COMPLETED', amount: state.captureAmount || o.amount };
       state.captures[o.capture.id] = o.capture;
       return send(201, remember({ id: o.id, status: 'COMPLETED', purchase_units: [{ payments: { captures: [o.capture] } }] }));
     }
@@ -49,5 +54,5 @@ export async function startFakePayPal() {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
-  return { base, state, approve: id => { state.orders[id].status = 'APPROVED'; }, close: () => server.close() };
+  return { base, state, approve: id => { state.orders[id].status = 'APPROVED'; }, close: () => { server.closeAllConnections(); server.close(); } };
 }

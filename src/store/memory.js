@@ -7,7 +7,9 @@ export class MemoryStore {
     const run = this.queue.then(async () => {
       const copy = structuredClone(this.db);
       const out = await fn(copy);
-      this.db = copy;
+      // Save a detached copy, like the file and Redis stores do by serialising, so nothing
+      // holding a reference from inside the change can edit the ledger afterwards.
+      this.db = structuredClone(copy);
       return out;
     });
     this.queue = run.catch(() => {});

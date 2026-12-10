@@ -1,6 +1,7 @@
 # riOs
 
-![Tests](https://img.shields.io/badge/tests-23%20passing-2ea44f)
+[![tests](https://github.com/nedsoft057/riOs/actions/workflows/test.yml/badge.svg)](https://github.com/nedsoft057/riOs/actions/workflows/test.yml)
+![Tests](https://img.shields.io/badge/tests-437%20passing-2ea44f)
 ![PayPal](https://img.shields.io/badge/PayPal-Orders%20%C2%B7%20Payouts%20%C2%B7%20Refunds-003087)
 ![MCP](https://img.shields.io/badge/MCP-Claude%20%C2%B7%20ChatGPT%20%C2%B7%20Cursor-4E6BFF)
 [![Proof](https://img.shields.io/badge/proof-567%20sandbox%20transactions-14161B)](https://api.riospay.xyz/proof)
@@ -205,7 +206,7 @@ No dependencies: just Node 20+.
 
 ```bash
 cp .env.example .env        # add your PayPal sandbox app's client id and secret
-npm test                    # 23 tests against a fake PayPal
+npm test                    # 437 tests against a fake PayPal, about 12 seconds
 npm run create-user -- "Your name"
 npm start                   # http://localhost:8787/mcp, renewals every hour
 ```
@@ -220,11 +221,28 @@ npm start                   # http://localhost:8787/mcp, renewals every hour
 
 **Deploy on Vercel (free):** import the repo, add Upstash Redis from Vercel's Storage marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`), set the variables above and deploy. Vercel calls `/cron/renew` daily (see `vercel.json`). Live PayPal mode stays switched off in code (`RIOS_ALLOW_LIVE`) until launch.
 
+## Tests
+
+437 automated tests run on every push (Node 20 and 22) against a stand-in for PayPal that can also fail on purpose: declined captures, PayPal outages, payouts that bounce.
+
+| Area | Tests | What they check |
+| --- | --- | --- |
+| Money and dates | [`util`](test/util.test.js) | Cents never drift, month ends (Jan 31 to Feb 28/29), bad amounts refused |
+| Subscriptions | [`subscriptions`](test/subscriptions.test.js) | Limits, validation, the payee lock, removal only when no money is left |
+| Funding and refunds | [`funding`](test/funding.test.js) | First-month fee once per subscription, wrong-amount captures rejected, the 3-day window to the second |
+| Renewals | [`renewals`](test/renewals.test.js) | One payment per month, oldest money first, failed payouts return the money and pause |
+| Accounts | [`accounts`](test/accounts.test.js) | Keys stored only as fingerprints, rotation, users can't touch each other's money, budget planner |
+| AI tools | [`mcp`](test/mcp.test.js) | All 9 tools, protocol handshake, readable errors, no internals leaked |
+| Web and API | [`http`](test/http.test.js) | Every route, auth, allowed origins, PayPal return pages, cron and admin locked |
+| Storage | [`store`](test/store.test.js) | Changes are all-or-nothing, 50 at once with none lost, Redis lock released on failure |
+| PayPal client | [`paypal`](test/paypal.test.js) | Idempotency keys on every money call, token reuse, clear error messages |
+| Pages | [`web`](test/web.test.js) | Nothing a user types can inject HTML |
+
 ## Where to check each claim
 
 | Claim | Where it's enforced |
 | --- | --- |
-| The fee is 3% of one month, charged once per subscription | `quote` and `firstMonthDue` in [`src/vault.js`](src/vault.js); tests in [`test/rios.test.js`](test/rios.test.js) |
+| The fee is 3% of one month, charged once per subscription | `quote` and `firstMonthDue` in [`src/vault.js`](src/vault.js); tests in [`test/funding.test.js`](test/funding.test.js) |
 | Published pricing matches what's charged | [`src/pricing.js`](src/pricing.js), served at `/pricing.json` |
 | Locked money only goes to its own payee, one month at a time | `runRenewals` in `src/vault.js` |
 | Payee and amount can't change after funding | There is no tool or route that edits a subscription; `payee_locked` is reported by `rios_list_subscriptions` (`src/vault.js`) |
@@ -247,7 +265,7 @@ site/            riospay.xyz
 api/index.js     Vercel function
 server.js        Node server
 stdio.js         local MCP over stdio
-test/            23 tests with a fake PayPal
+test/            437 tests with a fake PayPal (run on every push by GitHub Actions)
 ```
 
 ## License
