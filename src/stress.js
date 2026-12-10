@@ -382,8 +382,10 @@ async function crowdStep({ vault, store, paypal, config }, { budgetMs = 45000 } 
       let paid = 0, failed = 0;
       for (const p of st.people) { if (!time()) break; const r = await vault.syncPayouts({ userId: p.id }); paid += r.paid; failed += r.failed; }
       out.push(`synced: ${paid} paid, ${failed} failed`);
-      const open = await store.transact(db => db.payments.filter(p => st.userIds.includes(p.userId) && ['pending', 'unclaimed', 'submitting'].includes(p.status)).length);
-      if (open) { out.push(`${open} payouts still settling at PayPal`); break; }
+      // Payouts already accepted by PayPal (they have a batch id) are settled by the daily renewal job's sync;
+      // only ones that never reached PayPal hold the run open.
+      const open = await store.transact(db => db.payments.filter(p => st.userIds.includes(p.userId) && (p.status === 'submitting' || (['pending', 'unclaimed'].includes(p.status) && !p.batchId))).length);
+      if (open) { out.push(`${open} payouts not yet accepted by PayPal`); break; }
       await store.transact(db => { for (const id of st.userIds) parkSubs(db, id); });
       st = await save({ phase: 'done', finishedAt: new Date().toISOString() });
     }

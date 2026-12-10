@@ -3,7 +3,7 @@
 ![Tests](https://img.shields.io/badge/tests-23%20passing-2ea44f)
 ![PayPal](https://img.shields.io/badge/PayPal-Orders%20%C2%B7%20Payouts%20%C2%B7%20Refunds-003087)
 ![MCP](https://img.shields.io/badge/MCP-Claude%20%C2%B7%20ChatGPT%20%C2%B7%20Cursor-4E6BFF)
-[![Proof](https://img.shields.io/badge/proof-95%20sandbox%20transactions-14161B)](https://api.riospay.xyz/proof)
+[![Proof](https://img.shields.io/badge/proof-567%20sandbox%20transactions-14161B)](https://api.riospay.xyz/proof)
 [![Live](https://img.shields.io/badge/live-riospay.xyz-0A0F1C)](https://riospay.xyz)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -24,7 +24,7 @@ Subscriptions bill on fixed dates. Income doesn't. riOs lets people lock in the 
 | --- | --- | --- |
 | <a href="https://riospay.xyz"><img src="docs/images/site.jpg" width="100%"></a> | <a href="https://api.riospay.xyz/proof"><img src="docs/images/proof.jpg" width="100%"></a> | <a href="https://api.riospay.xyz/docs"><img src="docs/images/docs.jpg" width="100%"></a> |
 
-## Proof: 95 PayPal transactions, none lost
+## Proof: 567 PayPal transactions, none lost
 
 riOs is tested end to end against the PayPal sandbox through the same code paths real users hit, in rounds that each try a new real-life scenario. Every transaction ID is public at **[api.riospay.xyz/proof](https://api.riospay.xyz/proof)** ([JSON](https://api.riospay.xyz/proof.json)).
 
@@ -32,7 +32,8 @@ riOs is tested end to end against the PayPal sandbox through the same code paths
 | --- | --- | --- |
 | **1. Lock, cancel, renew** | 10 subscriptions funded for 3 months, 5 extra deposits cancelled, three monthly renewal runs | 15 deposits locked, 5 refunded inside the 3-day window, **30 of 30 renewals paid** |
 | **2. Payday** | Three uneven paydays split by the budget planner across 5 subscriptions with different renewal days | 3 mistaken deposits refunded, **24 of 24 renewals paid** over six months, 6 renewals correctly held back once their money ran out |
-| **Total** | | **33 deposits** (Orders v2), **8 refunds** (Payments v2), **54 of 54 renewals paid** (Payouts v1). 0 failed, 0 lost |
+| **3. Crowd** | 24 people at once, 2 subscriptions each on different renewal days, 6 months locked plus a 3-month top-up, nine monthly renewal runs | 72 deposits and top-ups locked, 20 mistaken deposits refunded, **360 renewals sent on time**, 72 renewals correctly held back once their money ran out, every account kept separate |
+| **Total** | | **125 deposits** (Orders v2), **28 refunds** (Payments v2), **414 renewals sent** (Payouts v1). 0 failed, 0 lost |
 
 The runs live in [`src/stress.js`](src/stress.js) and only ever touch their own test accounts. The count keeps growing, one new scenario per round.
 
@@ -230,7 +231,7 @@ npm start                   # http://localhost:8787/mcp, renewals every hour
 | 3-day cancel, unspent part refunded | `cancelDeposit` in `src/vault.js` |
 | No double charges or double payouts | `PayPal-Request-Id` on every call in [`src/paypal.js`](src/paypal.js) |
 | The AI can't approve payments | Approval only happens in PayPal checkout; tool hints in [`src/mcp.js`](src/mcp.js) |
-| 95 transactions, none lost | [`src/stress.js`](src/stress.js), published at `/proof` |
+| 567 transactions, none lost | [`src/stress.js`](src/stress.js), published at `/proof` |
 
 ## Project layout
 
