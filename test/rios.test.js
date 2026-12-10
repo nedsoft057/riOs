@@ -308,6 +308,26 @@ test('stress test: 50 transactions, only the stress account is touched', async (
   assert.equal(s.recent_payments.length, 0);
 });
 
+test('stress run 3 (crowd): 472 transactions across 24 separate accounts', async () => {
+  const { config, vault } = setup({ PAYPAL_ENV: 'sandbox' });
+  const store = vault.store;
+  const { user: favour } = await vault.createUser('Favour');
+  const { sub: real } = await fundedSub(vault, favour, 3);
+  const { runStressStep, runCrowdStep, stressReport } = await import('../src/stress.js');
+  const deps = { vault, store, paypal: vault.paypal, config };
+  let r = await runStressStep(deps, { payee: 'provider@example.com' });
+  for (let i = 0; i < 20 && r.phase !== 'done'; i++) r = await runStressStep(deps, {});
+  for (let i = 0; i < 40 && r.phase !== 'done' || i === 0; i++) r = await runCrowdStep(deps);
+  assert.equal(r.phase, 'done');
+  const rep = await stressReport(store);
+  const run3 = rep.runs.find(x => x.run === 3);
+  assert.deepEqual([run3.counts.funding, run3.counts.refund, run3.counts.renewal, run3.counts.paid, run3.counts.total], [92, 20, 360, 360, 472]);
+  assert.equal(run3.held.reduce((n, h) => n + h.count, 0), 72);
+  const [s] = await vault.listSubscriptions(favour);
+  assert.equal(s.subscription_id, real.subscription_id);
+  assert.equal(s.recent_payments.length, 0);
+});
+
 test('rotating a key keeps the account and kills the old key', async () => {
   const { vault } = setup();
   const { user, apiKey } = await vault.createUser('Favour');

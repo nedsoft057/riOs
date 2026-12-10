@@ -318,6 +318,11 @@ export function proofPage(r) {
   <div><b>Mistakes</b><p>3 deposits made by mistake were cancelled inside the 3-day window and refunded in full.</p></div>
   <div><b>Runs dry</b><p>Six monthly renewal runs. Once a subscription's money ran out, riOs held the renewal back instead of paying it: ${(run.held || []).length} renewals correctly held, ${run.counts.failed} failed.</p></div>
 </div>`,
+    3: run => `<div class="how">
+  <div><b>A crowd</b><p>${esc(run.people)} separate people, 2 subscriptions each, renewing on different days. Each locked 6 months, then topped one subscription up by 3 more.</p></div>
+  <div><b>Mistakes</b><p>20 people made a deposit by mistake and cancelled it inside the 3-day window. Every one was refunded in full.</p></div>
+  <div><b>Nine months</b><p>Nine monthly renewal runs. Topped-up subscriptions kept paying, the rest ran dry after month 6 and riOs held them back: ${(run.held || []).reduce((n, h) => n + h.count, 0)} renewals correctly held, ${run.counts.failed} failed.</p></div>
+</div>`,
   };
   const sections = runs.map(run => `
 <div class="run"><div class="eyebrow">Run ${run.run} · ${esc(run.title)}</div><h2 class="h2">${run.counts.total} transactions. ${run.counts.failed ? `${run.counts.failed} failed.` : 'None lost.'}</h2></div>
