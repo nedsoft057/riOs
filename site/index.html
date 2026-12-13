@@ -58,6 +58,14 @@
   --band:radial-gradient(60% 100% at 50% 0%,rgba(78,107,255,.32),transparent 70%),#0A1024;
   --nav-solid:rgba(6,10,22,.72); --nav-tx:#F2F5FF;
 }
+/* cards keep their light look in dark mode */
+[data-theme=dark] .c,[data-theme=dark] .st{
+  color:#0C1533; --soft:#33406A; --muted:#56638A; --line:rgba(38,58,130,.12);
+  --card:linear-gradient(160deg,#F4F7FF,#DFE6FC); --card-bd:rgba(255,255,255,.85);
+  --card-sh:0 1px 0 rgba(255,255,255,.95) inset,0 24px 60px -30px rgba(0,0,0,.7);
+  --ic-bg:#fff; --ic-bd:rgba(38,58,130,.08); --ic-st:#3552D8;
+  --eg-bg:rgba(255,255,255,.7); --btn-bg:#0C1533; --btn-tx:#fff;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--page);color:var(--text);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .4s}
