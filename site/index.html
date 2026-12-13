@@ -15,6 +15,8 @@
 <link rel="icon" type="image/png" href="/logo-48.png">
 <link rel="apple-touch-icon" href="/logo-256.jpg">
 <script>try{var t=localStorage.getItem('rios-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" as="image" href="hero/s1-m.jpg" media="(max-width:899px)" fetchpriority="high">
+<link rel="preload" as="image" href="hero/s1-d.jpg" media="(min-width:900px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
@@ -103,7 +105,9 @@ nav.solid .cta{background:var(--btn-bg);color:var(--btn-tx)}
 
 /* hero: the glass stage */
 #hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#0A1118;color:#fff}
-#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero::before{content:'';position:absolute;inset:-60px;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCGw1DUTbp9muPnVWdhIxI4wejdePSteXxLcw2ojV49zgYYAgN1HAJ9R9K5zxRP5d7Bb28gdgmWMi9SfbtwBx6YpqvczqstwEnaJVAaTGFYZ49f6VMYyfQtuK3YapqOpXBDNI0aqNg2jAU9cEevXPH8qKo6MLnU7yW0ChmaXCswGU4Jz+QoqlfoRZPUswWi6ha2l3dTN9o875zjdtQd/wAOeKqT6hAdTeGGYpD5gTzQCRs4GdvXoK2YIkgSC2UffYLnp1PWrT+FtLOobhCdpfp5jf40c1mLlujNt4zpeo/2hbEzLLJgELhmQ46ZHBoqzr6x26TwomEiCvHg8jpRSc5LYfKmf//Z) 51% 32%/cover no-repeat;filter:blur(28px) brightness(.85) saturate(1.1)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+#stage.on{opacity:1}
 .shade{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(90% 60% at 50% 100%,rgba(7,13,20,.9) 0%,rgba(7,13,20,.55) 45%,transparent 75%),linear-gradient(180deg,rgba(7,13,20,.55) 0%,rgba(7,13,20,0) 22%,rgba(7,13,20,0) 45%,rgba(7,13,20,.7) 72%,rgba(7,13,20,.92) 100%)}
 .hcopy{position:absolute;left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom) + 48px));text-align:center;padding:0 20px}
@@ -469,11 +473,12 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 // ---------- backgrounds: own copy first, generated original as fallback ----------
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_3LBHTUeC2U4BHkK38Smh37ruxIW/';
+const SZ = innerWidth < 900 ? 'm' : 'd';   // small copies for phones, larger for desktop, original as last resort
 const BG = [
-  [CDN + 'hf_20261110_211050_7aff25a9-2d04-4117-b3bf-beaef8747012.png'],
-  [CDN + 'hf_20261110_211053_be9c5744-e46e-44f4-a582-eb140d056ab4.png'],
-  [CDN + 'hf_20261110_211050_94e2f6c4-49fc-4022-830e-93c9f66857c2.png'],
-  [CDN + 'hf_20261110_211050_4d4759fa-286a-4122-b032-7e42975b1c43.png'],
+  ['hero/s1-' + SZ + '.jpg', CDN + 'hf_20261110_211050_7aff25a9-2d04-4117-b3bf-beaef8747012.png'],
+  ['hero/s2-' + SZ + '.jpg', CDN + 'hf_20261110_211053_be9c5744-e46e-44f4-a582-eb140d056ab4.png'],
+  ['hero/s3-' + SZ + '.jpg', CDN + 'hf_20261110_211050_94e2f6c4-49fc-4022-830e-93c9f66857c2.png'],
+  ['hero/s4-' + SZ + '.jpg', CDN + 'hf_20261110_211050_4d4759fa-286a-4122-b032-7e42975b1c43.png'],
 ];
 function loadImg(srcs) {
   return new Promise(res => {
@@ -666,11 +671,12 @@ function frame(now) {
   const first = await loadImg(BG[0]);
   if (first) scenes.push({ img: first, blur: makeBlur(first) });
   requestAnimationFrame(frame);
-  setTimeout(() => document.getElementById('loader').classList.add('gone'), first ? 900 : 300);
+  if (first) requestAnimationFrame(() => requestAnimationFrame(() => cv.classList.add('on')));   // fade the stage in over the placeholder
+  setTimeout(() => document.getElementById('loader').classList.add('gone'), first ? 600 : 300);
   const rest = await Promise.all(BG.slice(1).map(loadImg));
   if (rest.every(Boolean)) rest.forEach(im => scenes.push({ img: im, blur: makeBlur(im) }));
 })();
-setTimeout(() => document.getElementById('loader').classList.add('gone'), 4500);
+setTimeout(() => document.getElementById('loader').classList.add('gone'), 2500);
 
 // ---------- rotating AI name ----------
 const NAMES = ['Claude', 'ChatGPT', 'Cursor'];
